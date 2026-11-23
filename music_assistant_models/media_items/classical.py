@@ -31,6 +31,9 @@ class ClassicalPerformer(DataClassDictMixin):
     fanart: MediaItemImage | None = None  # the artist's fanart, as wide artwork for the row
     main_role: ArtistRole  # the performing role with the most credits
     roles: list[ArtistRole] = field(default_factory=list)
+    # the instruments and voices of their soloist and performer credits as short labels, such
+    # as "piano" or "soprano", the most credited first
+    instruments: list[str] = field(default_factory=list)
     work_count: int = 0
     recording_count: int = 0
 
@@ -62,10 +65,21 @@ class ClassicalComposerFilters(DataClassDictMixin):
 
 
 @dataclass(kw_only=True)
+class ClassicalInstrument(DataClassDictMixin):
+    """An instrument or voice the classical performers list can be filtered on."""
+
+    name: str  # the short label, such as "piano" or "soprano"
+    performer_count: int = 0  # the number of performers credited with it
+
+
+@dataclass(kw_only=True)
 class ClassicalPerformerFilters(DataClassDictMixin):
     """The values the classical performers list can be filtered on, of all its performers."""
 
     roles: list[ArtistRole] = field(default_factory=list)
+    # the instruments and voices of the soloist and performer credits, apart
+    instruments: list[ClassicalInstrument] = field(default_factory=list)
+    voices: list[ClassicalInstrument] = field(default_factory=list)
 
 
 @dataclass(kw_only=True)

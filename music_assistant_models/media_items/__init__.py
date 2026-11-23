@@ -17,6 +17,7 @@ from .audio_format import AudioFormat
 from .classical import (
     ClassicalComposer,
     ClassicalComposerFilters,
+    ClassicalInstrument,
     ClassicalPerformer,
     ClassicalPerformerFilters,
     ClassicalWorkEntry,
@@ -90,6 +91,7 @@ __all__ = [
     "BrowseFolder",
     "ClassicalComposer",
     "ClassicalComposerFilters",
+    "ClassicalInstrument",
     "ClassicalPerformer",
     "ClassicalPerformerFilters",
     "ClassicalWorkEntry",
