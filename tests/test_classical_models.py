@@ -15,6 +15,7 @@ from music_assistant_models.media_items import (
     ArtistSummary,
     ClassicalComposer,
     ClassicalComposerFilters,
+    ClassicalInstrument,
     ClassicalPerformer,
     ClassicalPerformerFilters,
     ClassicalWorkEntry,
@@ -518,6 +519,7 @@ def test_classical_rows_roundtrip() -> None:
         artist=artist,
         main_role=ArtistRole.CONDUCTOR,
         roles=[ArtistRole.CONDUCTOR, ArtistRole.SOLOIST],
+        instruments=["piano", "harpsichord"],
         work_count=3,
         recording_count=4,
     )
@@ -529,6 +531,8 @@ def test_classical_rows_roundtrip() -> None:
         ArtistRole.CONDUCTOR,
         ArtistRole.SOLOIST,
     ]
+    assert ClassicalPerformer.from_dict(performer.to_dict()).instruments == ["piano", "harpsichord"]
+    assert ClassicalPerformer(artist=artist, main_role=ArtistRole.ORCHESTRA).instruments == []
     assert ClassicalWorkEntry.from_dict(entry.to_dict()).part_names == ["Aria", "Duet"]
     assert ClassicalComposer.from_dict(composer.to_dict()).country == "AT"
     assert ClassicalWorkEntry(work=work).part_names == []
@@ -539,7 +543,11 @@ def test_classical_filter_values_roundtrip() -> None:
     composers = ClassicalComposerFilters(
         periods=[Period.BAROQUE], countries=["AT", "DE"], country_unknown=True
     )
-    performers = ClassicalPerformerFilters(roles=[ArtistRole.CONDUCTOR, ArtistRole.CHOIR])
+    performers = ClassicalPerformerFilters(
+        roles=[ArtistRole.CONDUCTOR, ArtistRole.SOLOIST],
+        instruments=[ClassicalInstrument(name="piano", performer_count=3)],
+        voices=[ClassicalInstrument(name="soprano", performer_count=2)],
+    )
     works = ClassicalWorkFilters(
         periods=[Period.CLASSICAL],
         work_types=[WorkType.SYMPHONY],
@@ -555,6 +563,10 @@ def test_classical_filter_values_roundtrip() -> None:
         periods=[], work_types=[], work_type_unknown=False, earliest_year=None, latest_year=None
     )
     assert ClassicalComposerFilters().countries == []
+    assert ClassicalPerformerFilters.from_dict(performers.to_dict()).voices == [
+        ClassicalInstrument(name="soprano", performer_count=2)
+    ]
+    assert ClassicalPerformerFilters().instruments == []
 
 
 def test_track_work_roundtrips_as_full_work_or_mapping() -> None:
