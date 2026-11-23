@@ -986,6 +986,7 @@ class ProviderFeature(StrEnum):
     ALBUM_METADATA = "album_metadata"
     TRACK_METADATA = "track_metadata"
     PLAYLIST_METADATA = "playlist_metadata"
+    WORK_METADATA = "work_metadata"
     LYRICS = "lyrics"  # lyrics support - can also be provided by a music provider
 
     #
