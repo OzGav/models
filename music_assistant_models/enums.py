@@ -145,6 +145,7 @@ class LinkType(StrEnum):
     DISCOGS = "discogs"
     WIKIPEDIA = "wikipedia"
     ALLMUSIC = "allmusic"
+    IMSLP = "imslp"
     UNKNOWN = "unknown"
 
     @classmethod
