@@ -514,7 +514,7 @@ class Recording(DataClassDictMixin):
     year: int | None = None
     # every album the recording appears on, the album its tracks come from first
     albums: list[ItemMapping] = field(default_factory=list)
-    duration: int = 0  # total of all movements, in seconds
+    duration: float = 0  # total of all movements, in seconds
     movement_numbers: list[int] = field(default_factory=list)  # the movements it covers
     # whether it covers every movement, only known when the work's movements are MusicBrainz's
     complete: bool | None = None
