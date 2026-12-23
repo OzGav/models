@@ -355,6 +355,11 @@ class RecordingHeadingKind(StrEnum):
     MOVEMENT = "movement"  # a top-level movement of the work, such as an act
     OTHER = "other"  # the recordings that fit under no other heading
 
+    @classmethod
+    def _missing_(cls, value: object) -> RecordingHeadingKind:  # noqa: ARG003
+        """Set default enum member if an unknown value is provided."""
+        return cls.OTHER
+
 
 class RecordingCoverageKind(StrEnum):
     """What part of a work a recording holds, when not all of it."""
@@ -362,6 +367,12 @@ class RecordingCoverageKind(StrEnum):
     MOVEMENT = "movement"  # one movement whole, such as an act
     MOVEMENT_PIECES = "movement_pieces"  # some of the pieces of one movement, such as two arias
     MOVEMENTS = "movements"  # some of the movements of the work
+    UNKNOWN = "unknown"
+
+    @classmethod
+    def _missing_(cls, value: object) -> RecordingCoverageKind:  # noqa: ARG003
+        """Set default enum member if an unknown value is provided."""
+        return cls.UNKNOWN
 
 
 class ContentType(StrEnum):

@@ -1,7 +1,7 @@
 """Tests for MediaItemMetadata."""
 
 from music_assistant_models.enums import RecordingSource
-from music_assistant_models.media_items.metadata import MediaItemMetadata
+from music_assistant_models.media_items.metadata import MediaItemMetadata, WorkMovement
 
 
 def test_last_musicbrainz_lookup_defaults_to_none() -> None:
@@ -47,3 +47,12 @@ def test_unknown_recording_source_reads_as_a_name_search() -> None:
     """A recording source a newer version stored reads as the least trusted one."""
     stored = MediaItemMetadata.from_dict({"recording_source": "something_new"})
     assert stored.recording_source == RecordingSource.SEARCH
+
+
+def test_update_keeps_the_stored_movements_as_a_whole() -> None:
+    """An update fills empty movements and never adds single movements to stored ones."""
+    movements = [WorkMovement(number=1, name="Allegro"), WorkMovement(number=2, name="Lento")]
+    metadata = MediaItemMetadata()
+    metadata.update(MediaItemMetadata(movements=movements))
+    metadata.update(MediaItemMetadata(movements=[WorkMovement(number=1, name="Alegro")]))
+    assert metadata.movements == movements

@@ -308,7 +308,8 @@ class MediaItemMetadata(DataClassDictMixin):
     recording_source: RecordingSource | None = None  # tracks only
     # classical_tag: whether the source of a track marks it as classical
     classical_tag: bool | None = None  # tracks only
-    # movements: the movements MusicBrainz lists as parts of a work, in order
+    # movements: the movements MusicBrainz lists as parts of a work, in order; a client reads
+    # the movements of the work itself instead
     movements: list[WorkMovement] | None = None  # works only
 
     def update(
@@ -331,10 +332,10 @@ class MediaItemMetadata(DataClassDictMixin):
                 continue
             # a subclass, such as MediaCollectionMetadata, may have fields new_values lacks
             new_val = getattr(new_values, fld.name, None)
-            if fld.name == "word_lyrics":
+            if fld.name in ("word_lyrics", "movements"):
                 # replace the whole document when the slot is empty, never merge lines
-                if new_val and not self.word_lyrics:
-                    self.word_lyrics = new_val
+                if new_val and not getattr(self, fld.name):
+                    setattr(self, fld.name, new_val)
                 continue
             if new_val is None:
                 continue

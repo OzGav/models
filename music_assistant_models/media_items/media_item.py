@@ -429,24 +429,6 @@ class Track(MediaItem):
             if c.role == ArtistRole.COMPOSER
         ]
 
-    @property
-    def conductors(self) -> list[Artist | ItemMapping]:
-        """Return artists credited as conductors, in tagged order."""
-        return [
-            c.artist
-            for c in sorted(self.credits, key=lambda x: x.position)
-            if c.role == ArtistRole.CONDUCTOR
-        ]
-
-    @property
-    def performers_with_instruments(self) -> list[tuple[Artist | ItemMapping, str | None]]:
-        """Return performers and soloists with their instrument, in tagged order."""
-        return [
-            (c.artist, c.instrument)
-            for c in sorted(self.credits, key=lambda x: x.position)
-            if c.role in (ArtistRole.PERFORMER, ArtistRole.SOLOIST)
-        ]
-
 
 @dataclass(kw_only=True)
 class Work(MediaItem):
@@ -472,7 +454,8 @@ class Work(MediaItem):
     composition_year: int | None = None
     language: str | None = None  # language of the sung text, for vocal works
     musical_key: str | None = None  # e.g. "C minor"
-    movements: list[WorkMovement] = field(default_factory=list)  # in movement order
+    # in movement order; only filled when the work's page is requested
+    movements: list[WorkMovement] = field(default_factory=list)
     movements_from_musicbrainz: bool = False  # whether the movements are those MusicBrainz lists
 
 

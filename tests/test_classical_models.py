@@ -77,8 +77,8 @@ def test_work_roundtrips_via_media_from_dict() -> None:
     assert restored.work_type == WorkType.CONCERTO
 
 
-def test_track_credit_convenience_properties() -> None:
-    """Track.composers / conductors / performers_with_instruments filter by role."""
+def test_track_composers_filter_by_role() -> None:
+    """Track.composers holds only the artists credited as composer."""
     composer = _artist_mapping("Beethoven", "a1")
     conductor = _artist_mapping("Karajan", "a2")
     soloist = _artist_mapping("Heifetz", "a3")
@@ -98,8 +98,6 @@ def test_track_credit_convenience_properties() -> None:
     )
 
     assert track.composers == [composer]
-    assert track.conductors == [conductor]
-    assert track.performers_with_instruments == [(soloist, "violin"), (performer, None)]
 
 
 def test_track_credits_returned_in_position_order() -> None:
@@ -244,7 +242,9 @@ def test_track_credits_roundtrip() -> None:
     )
     track_payload = track.to_dict()
     restored_track = Track.from_dict(track_payload)
-    assert restored_track.conductors[0].name == "Karajan"
+    assert [x.artist.name for x in restored_track.credits] == [
+        x.artist.name for x in classical_credits
+    ]
     assert restored_track.work is not None
     assert restored_track.work.media_type == MediaType.WORK
     assert restored_track.to_dict() == track_payload
@@ -601,3 +601,9 @@ def test_track_work_roundtrips_as_full_work_or_mapping() -> None:
     assert [x.name for x in with_full.work.composers] == ["Giacomo Puccini"]
     assert type(with_mapping.work) is ItemMapping
     assert with_mapping.work.item_id == "7"
+
+
+def test_recording_with_unknown_kinds_is_read() -> None:
+    """A recording with a heading and coverage kind of a newer version is still read."""
+    assert RecordingHeading.from_dict({"kind": "future"}).kind == RecordingHeadingKind.OTHER
+    assert RecordingCoverage.from_dict({"kind": "future"}).kind == RecordingCoverageKind.UNKNOWN
